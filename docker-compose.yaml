@@ -1,0 +1,71 @@
+# docker-compose.yml
+---
+
+services:
+  # ---------------------
+  # PostgreSQL Database
+  # ---------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: local-postgres
+    # Persist data even after the container is stopped/removed
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Environment variables for database configuration
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: password # Replace with a strong password in production
+    # Expose PostgreSQL port to the host machine
+    ports:
+      - "5432:5432"
+    networks:
+      - keycloak-net
+    # Health check to ensure the database is ready before Keycloak starts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------
+  # Keycloak Service
+  # ---------------------
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: local-keycloak
+    # Command to start Keycloak in development mode
+    command: start-dev
+    # Environment variables for Keycloak configuration
+    environment:
+      # --- Admin Credentials ---
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin # Replace with a strong password in production
+
+      # --- Database Connection ---
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres # Service name from this docker-compose file
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: password # Must match POSTGRES_PASSWORD
+      KC_HOSTNAME: localhost # Set the hostname for accessing Keycloak
+    # Expose Keycloak's HTTP port to the host machine
+    ports:
+      - "8080:8080"
+    networks:
+      - keycloak-net
+    # Depends on the database service being healthy
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+# ---------------------
+# Networks and Volumes
+# ---------------------
+networks:
+  keycloak-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
