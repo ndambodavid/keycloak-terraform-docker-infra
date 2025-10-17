@@ -42,4 +42,22 @@ You can customize the setup (e.g., ports, passwords, image versions) by creating
 # terraform.tfvars
 keycloak_external_port = 8081
 postgres_password    = "MySuperSecretPassword123!"
+
+# --- Remote Docker Daemon Connection ---
+# The URL for your remote Docker host.
+docker_host = "tcp://docker.example.com:2376"
+
+# Provide the absolute paths to your TLS certificate files.
+# Note: Using '~' for the home directory might not work; use full paths.
+docker_ca_file   = "/home/user/.docker/remote/ca.pem"
+docker_cert_file = "/home/user/.docker/remote/cert.pem"
+docker_key_file  = "/home/user/.docker/remote/key.pem"
+
+# --- Docker Registry Authentication ---
+# The address for the registry (this example is for Docker Hub).
+docker_registry_address  = "https://index.docker.io/v1/"
+
+# Your registry credentials (e.g., username and password or access token).
+docker_registry_username = "my-docker-username"
+docker_registry_password = "my-docker-password-or-token"
 ```
