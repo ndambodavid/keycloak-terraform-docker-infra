@@ -9,6 +9,54 @@ variable "project_name" {
   default     = "local"
 }
 
+# -------------------------------------------------
+# Docker Provider Variables
+# -------------------------------------------------
+
+variable "docker_host" {
+  description = "The URL for the Docker daemon. If null, it uses the DOCKER_HOST env var or the default socket."
+  type        = string
+  default     = null # Defaults to local Docker socket
+}
+
+variable "docker_ca_file" {
+  description = "Path to the CA certificate file for TLS connection."
+  type        = string
+  default     = null
+}
+
+variable "docker_cert_file" {
+  description = "Path to the client certificate file for TLS connection."
+  type        = string
+  default     = null
+}
+
+variable "docker_key_file" {
+  description = "Path to the client private key file for TLS connection."
+  type        = string
+  default     = null
+}
+
+variable "docker_registry_address" {
+  description = "The address of the Docker registry to authenticate with (e.g., 'https://index.docker.io/v1/')."
+  type        = string
+  default     = null
+}
+
+variable "docker_registry_username" {
+  description = "Username for the Docker registry."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
+variable "docker_registry_password" {
+  description = "Password for the Docker registry."
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
 # -- Docker Network --
 variable "network_name" {
   description = "Name for the Docker network."
