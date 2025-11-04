@@ -1,0 +1,41 @@
+---
+- name: Check Docker Resource States
+  hosts: local
+  tasks:
+    - name: Get info on the Keycloak container
+      community.docker.docker_container_info:
+        name: "local-keycloak"
+      register: keycloak_state
+
+    - name: Get info on the PostgreSQL container
+      community.docker.docker_container_info:
+        name: "local-postgres"
+      register: postgres_state
+
+    - name: Get info on the network
+      community.docker.docker_network_info:
+        name: "keycloak-net"
+      register: network_state
+
+    - name: Get info on the volume
+      community.docker.docker_volume_info:
+        name: "local-postgres-data"
+      register: volume_state
+
+    # --- Display the results ---
+
+    - name: Show Keycloak State
+      ansible.builtin.debug:
+        msg: "Keycloak container is {{ keycloak_state.container.State.Status | default('not present') }}"
+
+    - name: Show PostgreSQL State
+      ansible.builtin.debug:
+        msg: "PostgreSQL container is {{ postgres_state.container.State.Status | default('not present') }}"
+
+    - name: Show Network State
+      ansible.builtin.debug:
+        msg: "Network 'keycloak-net' {{ 'exists' if network_state.network else 'does not exist' }}"
+
+    - name: Show Volume State
+      ansible.builtin.debug:
+        msg: "Volume 'local-postgres-data' {{ 'exists' if volume_state.volume else 'does not exist' }}"

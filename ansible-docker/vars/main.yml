@@ -1,0 +1,19 @@
+---
+# General
+project_name: "local"
+network_name: "keycloak-net"
+
+# PostgreSQL Configuration
+postgres_image: "postgres:15-alpine"
+postgres_db: "keycloak"
+postgres_user: "keycloak"
+postgres_password: "password"
+postgres_external_port: 5432
+postgres_volume_name: "{{ project_name }}-postgres-data"
+
+# Keycloak Configuration
+keycloak_image: "quay.io/keycloak/keycloak:25.0"
+keycloak_admin_user: "admin"
+keycloak_admin_password: "admin"
+keycloak_hostname: "localhost"
+keycloak_external_port: 8080

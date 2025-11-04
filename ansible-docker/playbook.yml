@@ -1,0 +1,71 @@
+# playbook.yml
+---
+- name: Deploy Keycloak & PostgreSQL Docker Stack
+  hosts: local
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+#    - name: Ensure Docker SDK for Python is present
+#      ansible.builtin.pip:
+#        name: docker
+#        state: present
+
+    - name: Create Docker network
+      community.docker.docker_network:
+        name: "{{ network_name }}"
+        driver: bridge
+        state: present
+
+    - name: Create Docker volume for PostgreSQL
+      community.docker.docker_volume:
+        name: "{{ postgres_volume_name }}"
+        driver: local
+        state: present
+
+    - name: Start and enable PostgreSQL container
+      community.docker.docker_container:
+        name: "{{ project_name }}-postgres"
+        image: "{{ postgres_image }}"
+        state: started
+        pull: true                 # Pull image if not present
+        recreate: true             # Recreate if config changed
+        networks:
+          - name: "{{ network_name }}"
+        ports:
+          - "{{ postgres_external_port }}:5432"
+        volumes:
+          - "{{ postgres_volume_name }}:/var/lib/postgresql/data"
+        env:
+          POSTGRES_DB: "{{ postgres_db }}"
+          POSTGRES_USER: "{{ postgres_user }}"
+          POSTGRES_PASSWORD: "{{ postgres_password }}"
+        healthcheck:
+          test: ["CMD-SHELL", "pg_isready -U {{ postgres_user }} -d {{ postgres_db }}"]
+          interval: 10s
+          timeout: 5s
+          retries: 5
+
+    - name: Start and enable Keycloak container
+      community.docker.docker_container:
+        name: "{{ project_name }}-keycloak"
+        image: "{{ keycloak_image }}"
+        state: started
+        pull: true
+        recreate: true
+        command: start-dev
+        networks:
+          - name: "{{ network_name }}"
+        ports:
+          - "{{ keycloak_external_port }}:8080"
+        env:
+          # Admin credentials
+          KEYCLOAK_ADMIN: "{{ keycloak_admin_user }}"
+          KEYCLOAK_ADMIN_PASSWORD: "{{ keycloak_admin_password }}"
+          # Database connection
+          KC_DB: "postgres"
+          KC_DB_URL_HOST: "{{ project_name }}-postgres" # Uses the container name
+          KC_DB_URL_DATABASE: "{{ postgres_db }}"
+          KC_DB_USERNAME: "{{ postgres_user }}"
+          KC_DB_PASSWORD: "{{ postgres_password }}"
+          KC_HOSTNAME: "{{ keycloak_hostname }}"

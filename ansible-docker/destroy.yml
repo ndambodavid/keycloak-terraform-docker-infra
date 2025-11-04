@@ -1,0 +1,27 @@
+---
+- name: Destroy Keycloak & PostgreSQL Docker Stack
+  hosts: local
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+    - name: Stop and remove Keycloak container
+      community.docker.docker_container:
+        name: "{{ project_name }}-keycloak"
+        state: absent
+
+    - name: Stop and remove PostgreSQL container
+      community.docker.docker_container:
+        name: "{{ project_name }}-postgres"
+        state: absent
+
+    - name: Remove Docker volume
+      community.docker.docker_volume:
+        name: "{{ postgres_volume_name }}"
+        state: absent
+#        force: true # Required if volume was in use
+
+    - name: Remove Docker network
+      community.docker.docker_network:
+        name: "{{ network_name }}"
+        state: absent
